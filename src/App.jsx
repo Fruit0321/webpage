@@ -12,18 +12,14 @@ import {
   FileText,
   Handshake,
   Landmark,
-  MapPin,
   Menu,
-  Phone,
   ShieldCheck,
   Sparkles,
-  UploadCloud,
   Wind,
   X,
   Zap,
 } from 'lucide-react'
 import heroImage from './assets/hero-consulting.png'
-import { resolveContactEndpoint, submitContactSubmission } from './contact-api'
 import {
   brandStatement,
   contact,
@@ -207,12 +203,7 @@ function PathSection() {
 
 function ResourcesSection() {
   const [activeBranch, setActiveBranch] = useState(resourceBranches[0].id)
-  const [localFiles, setLocalFiles] = useState([])
   const branch = resourceBranches.find((item) => item.id === activeBranch)
-
-  function handleFiles(event) {
-    setLocalFiles(Array.from(event.target.files || []))
-  }
 
   return (
     <section id="resources" className="scroll-mt-18 bg-cream py-20 sm:py-28">
@@ -221,8 +212,8 @@ function ResourcesSection() {
           <div className="lg:col-span-5">
             <SectionHeading
               eyebrow="RESOURCE CENTER"
-              title="资料中心独立成支，便于后续上传、替换和管理。"
-              description="宣传册、行业简章、就业演示文稿和营业执照 PDF 不混进首页信息流，而是作为可维护资料放入独立分支。后台暂不可用时，页面先提供前端替换入口与文件清单。"
+              title="资料中心独立成支，便于统一查看和管理。"
+              description="宣传册、行业简章、就业演示文稿和营业执照 PDF 不混进首页信息流，而是作为独立资料入口集中呈现。"
             />
           </div>
           <div className="lg:col-span-7">
@@ -263,38 +254,19 @@ function ResourcesSection() {
                 ))}
               </div>
 
-              <label className="upload-box mt-8">
-                <UploadCloud size={24} strokeWidth={1.5} />
-                <span>
-                  <strong>本地选择资料文件</strong>
-                  <small>当前为前端预览入口，可用于演示替换文件清单；正式上线时接入对象存储或后台管理。</small>
-                </span>
-                <input multiple onChange={handleFiles} type="file" />
-              </label>
-
-              {localFiles.length > 0 ? (
-                <div className="mt-5 rounded-sm border border-gold/50 bg-gold/10 p-4">
-                  <p className="text-sm font-semibold text-navy">已选择的本地文件</p>
-                  <ul className="mt-3 grid gap-2 text-sm text-slate-600">
-                    {localFiles.map((file) => (
-                      <li key={`${file.name}-${file.size}`}>{file.name}</li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
             </div>
 
-            <div className="mt-6 border-y border-navy/20">
-              <a className="flex items-center justify-between gap-4 border-b border-navy/20 py-4 text-sm font-semibold text-navy transition hover:text-gold" href="?page=resources">
-                <span>打开资料中心</span>
+            <div className="resource-links">
+              <a className="resource-link" href="?page=resources">
+                <span>打开资料中心<small>查看宣传册与行业方向资料</small></span>
                 <ArrowUpRight size={16} />
               </a>
-              <a className="flex items-center justify-between gap-4 border-b border-navy/20 py-4 text-sm font-semibold text-navy transition hover:text-gold" href="?page=presentation">
-                <span>就业服务说明资料</span>
+              <a className="resource-link" href="?page=presentation">
+                <span>就业服务说明资料<small>独立查看服务说明文稿</small></span>
                 <ArrowUpRight size={16} />
               </a>
-              <a className="flex items-center justify-between gap-4 py-4 text-sm font-semibold text-navy transition hover:text-gold" href="?page=qualification">
-                <span>企业资质查询入口</span>
+              <a className="resource-link" href="?page=qualification">
+                <span>企业资质查询入口<small>查看营业执照与官方核验入口</small></span>
                 <ArrowUpRight size={16} />
               </a>
             </div>
@@ -355,8 +327,6 @@ function ResourceFileRow({ item }) {
 }
 
 function ResourcesPage() {
-  const [localFiles, setLocalFiles] = useState([])
-
   return (
     <ResourceShell
       eyebrow="RESOURCE CENTER"
@@ -368,24 +338,6 @@ function ResourcesPage() {
           <ResourceFileRow item={item} key={item.id} />
         ))}
       </div>
-      <label className="upload-box mt-10 max-w-3xl">
-        <UploadCloud size={24} strokeWidth={1.5} />
-        <span>
-          <strong>本地选择资料文件</strong>
-          <small>此入口只在当前浏览器中列出待替换文件，不会上传或保存。正式替换时，请将文件放入 public/resources 并更新资料清单。</small>
-        </span>
-        <input multiple onChange={(event) => setLocalFiles(Array.from(event.target.files || []))} type="file" />
-      </label>
-      {localFiles.length > 0 ? (
-        <div className="mt-5 max-w-3xl border border-gold/50 bg-gold/10 p-4">
-          <p className="text-sm font-semibold text-navy">当前浏览器选择的文件</p>
-          <ul className="mt-3 grid gap-2 text-sm text-slate-600">
-            {localFiles.map((file) => (
-              <li key={`${file.name}-${file.size}`}>{file.name}</li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
     </ResourceShell>
   )
 }
@@ -479,110 +431,6 @@ function AboutSection() {
   )
 }
 
-function ContactSection() {
-  const [status, setStatus] = useState(null)
-  const [isSubmitting, setIsSubmitting] = useState(false)
-
-  async function handleSubmit(event) {
-    event.preventDefault()
-    const form = event.currentTarget
-    setIsSubmitting(true)
-    setStatus(null)
-
-    const endpoint = await resolveContactEndpoint()
-    const result = await submitContactSubmission(new FormData(form), endpoint)
-    setIsSubmitting(false)
-    setStatus(result)
-
-    if (result.ok) form.reset()
-  }
-
-  return (
-    <section id="contact" className="scroll-mt-18 bg-cream py-20 sm:py-28">
-      <div className="mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-12 lg:px-8">
-        <div className="lg:col-span-5">
-          <SectionHeading
-            eyebrow="START A CONVERSATION"
-            title="从一次认真沟通开始，把需求理顺。"
-            description="如果你需要就业咨询、职业规划或职业培训支持，可以留下咨询方向和说明，后续由公司通过正式渠道跟进。"
-          />
-          <div className="mt-10 space-y-5 border-t border-navy/20 pt-7">
-            <div className="flex gap-4">
-              <Phone className="mt-1 text-gold" size={19} strokeWidth={1.5} />
-              <div>
-                <p className="text-sm font-semibold text-navy">联系电话</p>
-                <p className="mt-1 text-sm leading-6 text-slate-600">{contact.phones.join(' / ')}</p>
-              </div>
-            </div>
-            <div className="flex gap-4">
-              <MapPin className="mt-1 text-gold" size={19} strokeWidth={1.5} />
-              <div>
-                <p className="text-sm font-semibold text-navy">单位地址</p>
-                <p className="mt-1 text-sm leading-6 text-slate-600">{contact.address}</p>
-              </div>
-            </div>
-            <div className="map-placeholder" aria-label="地图占位区域">
-              <MapPin size={24} strokeWidth={1.4} />
-              <span>地图接入占位：正式上线可接入高德或百度地图。</span>
-            </div>
-          </div>
-        </div>
-        <form
-          className="border border-navy/20 bg-white p-6 shadow-paper sm:p-8 lg:col-span-6 lg:col-start-7"
-          onSubmit={handleSubmit}
-        >
-          <div className="grid gap-6 sm:grid-cols-2">
-            <label className="form-label">
-              您的称呼
-              <input className="form-input" name="name" placeholder="请输入称呼" required />
-            </label>
-            <label className="form-label">
-              联系方式
-              <input className="form-input" name="contact" placeholder="电话或微信" required />
-            </label>
-            <label className="form-label sm:col-span-2">
-              咨询方向
-              <select className="form-input" defaultValue="" name="service" required>
-                <option disabled value="">
-                  请选择服务类型
-                </option>
-                {coreServices.map((item) => (
-                  <option key={item.title}>{item.title}</option>
-                ))}
-              </select>
-            </label>
-            <label className="form-label sm:col-span-2">
-              需要说明的情况
-              <textarea className="form-input min-h-28 resize-y" name="message" placeholder="请简要描述你的咨询需求" required />
-            </label>
-            <label className="form-label sm:col-span-2">
-              附加文件（可选）
-              <input
-                accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png"
-                className="form-input file:mr-4 file:border-0 file:bg-navy file:px-3 file:py-2 file:text-sm file:font-semibold file:text-cream hover:file:bg-ink"
-                name="attachment"
-                type="file"
-              />
-              <span className="text-xs font-normal leading-5 text-slate-500">支持 PDF、Office 文档或图片，单个文件不超过 5 MB。</span>
-            </label>
-          </div>
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-            <p className="text-xs leading-5 text-slate-500">咨询信息仅用于本次沟通，提交状态会在此处显示。</p>
-            <button className="inline-flex items-center gap-2 bg-navy px-5 py-3 text-sm font-semibold text-cream transition hover:bg-ink disabled:cursor-not-allowed disabled:opacity-60" disabled={isSubmitting} type="submit">
-              {isSubmitting ? '正在发送' : '提交咨询'} <ArrowUpRight size={16} />
-            </button>
-          </div>
-          {status ? (
-            <p aria-live="polite" className={`mt-4 text-sm font-medium ${status.ok ? 'text-navy' : 'text-red-700'}`}>
-              {status.ok ? '咨询已发送，公司将通过正式渠道与您联系。' : status.message}
-            </p>
-          ) : null}
-        </form>
-      </div>
-    </section>
-  )
-}
-
 function HomePage() {
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = () => setMenuOpen(false)
@@ -599,9 +447,6 @@ function HomePage() {
               </a>
             ))}
           </nav>
-          <a className="hidden items-center gap-2 border border-navy px-4 py-2 text-sm font-medium text-navy transition hover:bg-navy hover:text-cream md:inline-flex" href="#contact">
-            发起咨询 <ArrowUpRight size={15} />
-          </a>
           <button className="grid h-10 w-10 place-items-center border border-navy/20 text-navy md:hidden" type="button" onClick={() => setMenuOpen((value) => !value)} aria-label={menuOpen ? '关闭菜单' : '打开菜单'}>
             {menuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -674,13 +519,18 @@ function HomePage() {
         <PathSection />
         <ResourcesSection />
         <AboutSection />
-        <ContactSection />
       </main>
 
-      <footer className="border-t border-cream/15 bg-ink py-8 text-mist">
-        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-3 px-5 text-sm sm:flex-row lg:px-8">
-          <p>贵州星炬星人力资源有限公司</p>
-          <p>© {new Date().getFullYear()} Xingjuxing Human Resources</p>
+      <footer className="site-footer border-t border-cream/15 bg-ink text-mist">
+        <div className="mx-auto grid max-w-7xl gap-7 px-5 py-9 sm:grid-cols-[1fr_auto] sm:items-end lg:px-8">
+          <div>
+            <p className="text-sm font-semibold text-cream">贵州星炬星人力资源有限公司</p>
+            <p className="mt-2 text-xs leading-5 text-mist">© {new Date().getFullYear()} Xingjuxing Human Resources</p>
+          </div>
+          <div className="site-footer-contact text-sm leading-6 text-mist">
+            <a href={`tel:${contact.phones[0]}`}>{contact.phones.join(' / ')}</a>
+            <p>{contact.address}</p>
+          </div>
         </div>
       </footer>
     </div>

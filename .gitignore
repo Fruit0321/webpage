@@ -3,5 +3,3 @@ dist/
 dev-server.log
 dev-server-error.log
 screenshots/
-.dev.vars*
-.env*

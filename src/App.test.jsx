@@ -7,10 +7,10 @@ afterEach(() => {
 })
 
 describe('企业官网内容', () => {
-  it('提供新的信息架构、行业板块和咨询入口', () => {
+  it('提供新的信息架构、行业板块和资料入口', () => {
     render(<App />)
 
-    ;['首页', '行业板块', '服务体系', '发展路径', '资料中心', '关于我们', '联系咨询'].forEach((label) => {
+    ;['首页', '行业板块', '服务体系', '发展路径', '资料中心', '关于我们'].forEach((label) => {
       expect(screen.getByRole('link', { name: label })).toBeInTheDocument()
     })
 
@@ -19,7 +19,7 @@ describe('企业官网内容', () => {
     expect(screen.getAllByRole('link', { name: /资料中心|查看行业板块/ }).length).toBeGreaterThan(0)
   })
 
-  it('展示资料中心分支和前端上传预留入口', () => {
+  it('展示资料中心分支，不提供本地资料上传入口', () => {
     render(<App />)
 
     const brochureTab = screen.getByRole('tab', { name: '宣传册与行业简章' })
@@ -28,7 +28,7 @@ describe('企业官网内容', () => {
     fireEvent.click(screen.getByRole('tab', { name: '企业资质' }))
 
     expect(screen.getByText('营业执照 PDF 与企业资质')).toBeInTheDocument()
-    expect(screen.getByText(/本地选择资料文件/)).toBeInTheDocument()
+    expect(screen.queryByText(/本地选择资料文件/)).not.toBeInTheDocument()
   })
 
   it('不展示广告化禁用词', () => {
@@ -40,32 +40,21 @@ describe('企业官网内容', () => {
     })
   })
 
-  it('只提供三项服务，并在咨询表单提供附件上传', () => {
+  it('只提供三项服务，不展示咨询表单', () => {
     render(<App />)
 
     expect(screen.queryByText('学历提升服务')).not.toBeInTheDocument()
-    expect(screen.getAllByRole('option')).toHaveLength(4)
-    expect(screen.getByLabelText(/附加文件/)).toHaveAttribute('name', 'attachment')
-  })
-
-  it('在邮件接口尚未配置时如实提示咨询状态', async () => {
-    render(<App />)
-
-    fireEvent.change(screen.getByPlaceholderText('请输入称呼'), { target: { value: '王女士' } })
-    fireEvent.change(screen.getByPlaceholderText('电话或微信'), { target: { value: '15284615699' } })
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: '职业规划服务' } })
-    fireEvent.change(screen.getByPlaceholderText('请简要描述你的咨询需求'), { target: { value: '希望了解咨询安排。' } })
-    fireEvent.submit(screen.getByRole('button', { name: /提交咨询/ }).closest('form'))
-
-    expect(await screen.findByText('咨询邮件服务正在配置，请先拨打联系电话。')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: '联系咨询' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /提交咨询/ })).not.toBeInTheDocument()
+    expect(screen.getByText('15284615699 / 15086339188')).toBeInTheDocument()
   })
 
   it('从首页提供三个独立资料入口', () => {
     render(<App />)
 
-    expect(screen.getByRole('link', { name: '打开资料中心' })).toHaveAttribute('href', '?page=resources')
-    expect(screen.getByRole('link', { name: '就业服务说明资料' })).toHaveAttribute('href', '?page=presentation')
-    expect(screen.getByRole('link', { name: '企业资质查询入口' })).toHaveAttribute('href', '?page=qualification')
+    expect(screen.getByRole('link', { name: /打开资料中心/ })).toHaveAttribute('href', '?page=resources')
+    expect(screen.getByRole('link', { name: /就业服务说明资料/ })).toHaveAttribute('href', '?page=presentation')
+    expect(screen.getByRole('link', { name: /企业资质查询入口/ })).toHaveAttribute('href', '?page=qualification')
   })
 })
 

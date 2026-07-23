@@ -79,7 +79,6 @@ export const navItems = [
   { label: '发展路径', href: '#path' },
   { label: '资料中心', href: '?page=resources' },
   { label: '关于我们', href: '#about' },
-  { label: '联系咨询', href: '#contact' },
 ]
 
 export const industrySectors = [
