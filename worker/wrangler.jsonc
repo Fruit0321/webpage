@@ -1,0 +1,9 @@
+{
+  "name": "xingjuxing-contact",
+  "main": "src/contact-worker.js",
+  "compatibility_date": "2026-07-23",
+  "vars": {
+    "ALLOWED_ORIGIN": "https://fruit0321.github.io",
+    "CONTACT_RECIPIENT": "934180632@qq.com"
+  }
+}

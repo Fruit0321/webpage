@@ -40,6 +40,26 @@ describe('企业官网内容', () => {
     })
   })
 
+  it('只提供三项服务，并在咨询表单提供附件上传', () => {
+    render(<App />)
+
+    expect(screen.queryByText('学历提升服务')).not.toBeInTheDocument()
+    expect(screen.getAllByRole('option')).toHaveLength(4)
+    expect(screen.getByLabelText(/附加文件/)).toHaveAttribute('name', 'attachment')
+  })
+
+  it('在邮件接口尚未配置时如实提示咨询状态', async () => {
+    render(<App />)
+
+    fireEvent.change(screen.getByPlaceholderText('请输入称呼'), { target: { value: '王女士' } })
+    fireEvent.change(screen.getByPlaceholderText('电话或微信'), { target: { value: '15284615699' } })
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: '职业规划服务' } })
+    fireEvent.change(screen.getByPlaceholderText('请简要描述你的咨询需求'), { target: { value: '希望了解咨询安排。' } })
+    fireEvent.submit(screen.getByRole('button', { name: /提交咨询/ }).closest('form'))
+
+    expect(await screen.findByText('咨询邮件服务正在配置，请先拨打联系电话。')).toBeInTheDocument()
+  })
+
   it('从首页提供三个独立资料入口', () => {
     render(<App />)
 

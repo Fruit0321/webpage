@@ -1,5 +1,5 @@
 export const brandStatement =
-  '贵州星炬星人力资源有限公司以规范服务、稳定交付和区域化经验，支持企业在就业咨询服务、职业规划服务、学历提升服务和职业培训中的长期发展。'
+  '贵州星炬星人力资源有限公司以规范服务、稳定交付和区域化经验，支持企业在就业咨询服务、职业规划服务和职业培训中的长期发展。'
 
 export const contact = {
   address: '贵州省遵义市播州区龙坑街道龙腾新苑B区5幢1-5号门面',
@@ -15,7 +15,7 @@ export const resourceLibrary = [
     name: '公司宣传册',
     format: 'PDF',
     href: resourceUrl('company-brochure.pdf'),
-    summary: '两大行业板块、培训方向、职业规划与学历提升服务的概览资料。',
+    summary: '两大行业板块、培训方向、职业规划与职业培训服务的概览资料。',
   },
   {
     id: 'petrochemical',
@@ -119,15 +119,8 @@ export const coreServices = [
     detail: '把路画清楚',
   },
   {
-    icon: 'GraduationCap',
-    index: '03',
-    title: '学历提升服务',
-    description: '提供学历提升咨询、资料说明和流程支持，让长期职业发展有更稳定的基础条件。',
-    detail: '补齐基础条件',
-  },
-  {
     icon: 'BookOpenCheck',
-    index: '04',
+    index: '03',
     title: '职业培训服务',
     description: '将宣传册和行业简章内容整理为训练方向，强调安全意识、行业认知、基础技能和现场协作。',
     detail: '训练落到场景',
@@ -144,7 +137,7 @@ export const developmentPath = [
   {
     step: 'STEP 02',
     title: '能力盘点',
-    text: '结合个人基础、学习经历和目标方向，梳理适合补足的知识、证书或学历条件。',
+    text: '结合个人基础、学习经历和目标方向，梳理适合补足的知识、证书与技能条件。',
     output: '知道自己差什么。',
   },
   {
@@ -156,7 +149,7 @@ export const developmentPath = [
   {
     step: 'STEP 04',
     title: '长期跟进',
-    text: '持续提供咨询、规划、学历和培训支持，让服务从一次沟通延伸到长期发展。',
+    text: '持续提供咨询、规划和培训支持，让服务从一次沟通延伸到长期发展。',
     output: '让成长有连续性。',
   },
 ]
@@ -227,7 +220,7 @@ export const resourceBranches = [
 export const servicePillars = [
   {
     title: '规范服务',
-    text: '把咨询、规划、学历与培训支持拆解成清楚步骤，减少信息混乱。',
+    text: '把咨询、规划与培训支持拆解成清楚步骤，减少信息混乱。',
   },
   {
     title: '稳定交付',

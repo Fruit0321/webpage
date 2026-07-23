@@ -10,7 +10,6 @@ import {
   Compass,
   FileBadge,
   FileText,
-  GraduationCap,
   Handshake,
   Landmark,
   MapPin,
@@ -24,6 +23,7 @@ import {
   Zap,
 } from 'lucide-react'
 import heroImage from './assets/hero-consulting.png'
+import { resolveContactEndpoint, submitContactSubmission } from './contact-api'
 import {
   brandStatement,
   contact,
@@ -49,7 +49,6 @@ const iconMap = {
   Compass,
   FileBadge,
   FileText,
-  GraduationCap,
   Handshake,
   Landmark,
   ShieldCheck,
@@ -142,9 +141,9 @@ function ServicesSection() {
     <section id="services" className="grid-paper scroll-mt-18 py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
         <SectionHeading
-          eyebrow="FOUR SERVICES"
-          title="四大服务不堆口号，按客户真正会问的问题展开。"
-          description="从就业咨询、职业规划、学历提升到职业培训，页面表达的是支持路径和交付能力，不做广告化清单展示。"
+          eyebrow="THREE SERVICES"
+          title="三项服务不堆口号，按客户真正会问的问题展开。"
+          description="从就业咨询、职业规划到职业培训，页面表达的是支持路径和交付能力，不做广告化清单展示。"
         />
 
         <div className="mt-14 border-t border-navy/20">
@@ -481,7 +480,22 @@ function AboutSection() {
 }
 
 function ContactSection() {
-  const [submitted, setSubmitted] = useState(false)
+  const [status, setStatus] = useState(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    const form = event.currentTarget
+    setIsSubmitting(true)
+    setStatus(null)
+
+    const endpoint = await resolveContactEndpoint()
+    const result = await submitContactSubmission(new FormData(form), endpoint)
+    setIsSubmitting(false)
+    setStatus(result)
+
+    if (result.ok) form.reset()
+  }
 
   return (
     <section id="contact" className="scroll-mt-18 bg-cream py-20 sm:py-28">
@@ -490,7 +504,7 @@ function ContactSection() {
           <SectionHeading
             eyebrow="START A CONVERSATION"
             title="从一次认真沟通开始，把需求理顺。"
-            description="如果你需要就业咨询、职业规划、学历提升或职业培训支持，可以先留下咨询方向，后续由公司通过正式渠道跟进。"
+            description="如果你需要就业咨询、职业规划或职业培训支持，可以留下咨询方向和说明，后续由公司通过正式渠道跟进。"
           />
           <div className="mt-10 space-y-5 border-t border-navy/20 pt-7">
             <div className="flex gap-4">
@@ -515,10 +529,7 @@ function ContactSection() {
         </div>
         <form
           className="border border-navy/20 bg-white p-6 shadow-paper sm:p-8 lg:col-span-6 lg:col-start-7"
-          onSubmit={(event) => {
-            event.preventDefault()
-            setSubmitted(true)
-          }}
+          onSubmit={handleSubmit}
         >
           <div className="grid gap-6 sm:grid-cols-2">
             <label className="form-label">
@@ -544,14 +555,28 @@ function ContactSection() {
               需要说明的情况
               <textarea className="form-input min-h-28 resize-y" name="message" placeholder="请简要描述你的咨询需求" required />
             </label>
+            <label className="form-label sm:col-span-2">
+              附加文件（可选）
+              <input
+                accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png"
+                className="form-input file:mr-4 file:border-0 file:bg-navy file:px-3 file:py-2 file:text-sm file:font-semibold file:text-cream hover:file:bg-ink"
+                name="attachment"
+                type="file"
+              />
+              <span className="text-xs font-normal leading-5 text-slate-500">支持 PDF、Office 文档或图片，单个文件不超过 5 MB。</span>
+            </label>
           </div>
           <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-            <p className="text-xs leading-5 text-slate-500">当前表单为前端展示，正式上线可接入企业邮箱、表单服务或后台系统。</p>
-            <button className="inline-flex items-center gap-2 bg-navy px-5 py-3 text-sm font-semibold text-cream transition hover:bg-ink" type="submit">
-              提交咨询 <ArrowUpRight size={16} />
+            <p className="text-xs leading-5 text-slate-500">咨询信息仅用于本次沟通，提交状态会在此处显示。</p>
+            <button className="inline-flex items-center gap-2 bg-navy px-5 py-3 text-sm font-semibold text-cream transition hover:bg-ink disabled:cursor-not-allowed disabled:opacity-60" disabled={isSubmitting} type="submit">
+              {isSubmitting ? '正在发送' : '提交咨询'} <ArrowUpRight size={16} />
             </button>
           </div>
-          {submitted ? <p className="mt-4 text-sm font-medium text-navy">已记录咨询意向。正式上线后可接入企业邮箱或客户管理系统。</p> : null}
+          {status ? (
+            <p aria-live="polite" className={`mt-4 text-sm font-medium ${status.ok ? 'text-navy' : 'text-red-700'}`}>
+              {status.ok ? '咨询已发送，公司将通过正式渠道与您联系。' : status.message}
+            </p>
+          ) : null}
         </form>
       </div>
     </section>
@@ -630,7 +655,7 @@ function HomePage() {
           <div className="mx-auto grid max-w-7xl gap-5 px-5 sm:grid-cols-3 lg:px-8">
             {[
               ['两大行业', '新能源电力、石化智能运维'],
-              ['四大服务', '就业咨询、职业规划、学历提升、职业培训'],
+              ['三项服务', '就业咨询、职业规划、职业培训'],
               ['资料分支', '宣传册、简章、演示文稿、企业资质分区管理'],
             ].map(([title, text]) => (
               <div className="flex items-start gap-4" key={title}>
