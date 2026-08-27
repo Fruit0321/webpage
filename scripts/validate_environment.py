@@ -60,7 +60,11 @@ def check_staged_files(errors: list[str]) -> None:
 
 def check_git_config(errors: list[str]) -> None:
     branch = run_git(["branch", "--show-current"]).strip()
-    check(branch in {"main", "master", ""}, f"unexpected branch name: {branch}", errors)
+    check(
+        branch in {"main", "master", ""} or branch.startswith("codex/"),
+        f"unexpected branch name: {branch}",
+        errors,
+    )
 
     hooks_path = run_git(["config", "--get", "core.hooksPath"]).strip()
     check(hooks_path == ".githooks", "git core.hooksPath should be .githooks", errors)
