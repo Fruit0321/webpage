@@ -1,0 +1,24 @@
+#:schema https://developers.openai.com/codex/config-schema.json
+
+# Project-scoped Codex config. Machine-local auth/provider/notification settings
+# stay in C:\Users\Limerence\.codex\config.toml.
+project_root_markers = [".git", ".openai/hosting.json", "package.json", "pyproject.toml"]
+review_model = "gpt-5.5"
+
+[shell_environment_policy]
+inherit = "core"
+
+[shell_environment_policy.filters]
+"*KEY*" = "exclude"
+"*SECRET*" = "exclude"
+"*TOKEN*" = "exclude"
+"*PASSWORD*" = "exclude"
+"*COOKIE*" = "exclude"
+"PATH" = "include"
+"PATHEXT" = "include"
+"SYSTEMROOT" = "include"
+"WINDIR" = "include"
+"TEMP" = "include"
+"TMP" = "include"
+"USERPROFILE" = "include"
+"CODEX_HOME" = "include"
